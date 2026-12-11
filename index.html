@@ -44,6 +44,34 @@ body.timed{--bs:min(calc(100vw - var(--cw)),82vh)}
 #win div{background:#fff;color:#222;border-radius:18px;padding:26px 48px;box-shadow:0 12px 40px rgba(0,0,0,.5);font:800 44px ui-rounded,-apple-system,sans-serif}
 #win small{display:block;font-size:19px;font-weight:600;margin-top:8px;color:#666}
 #win.top div{rotate:180deg}
+
+/* ===== PGN panel ===== */
+#pgn{position:fixed;top:0;right:0;bottom:0;width:min(330px,86vw);box-sizing:border-box;background:rgba(32,30,28,.97);border-left:1px solid #46433f;z-index:6;display:flex;flex-direction:column;gap:8px;padding:10px;text-align:left;font-size:14px;transform:translateX(100%);visibility:hidden;transition:transform .22s ease,visibility 0s .22s;-webkit-user-select:text;user-select:text}
+body.pgnopen #pgn{transform:none;visibility:visible;transition:transform .22s ease}
+#pro{z-index:7}
+#pgn button{margin:0;padding:9px 10px;font-size:14px}
+#pgn .ph{display:flex;align-items:center;justify-content:space-between;font-size:16px}
+#pgn .ph button{background:transparent;color:#bbb;font-size:18px;padding:4px 8px}
+#pgn .pn{display:flex;gap:6px}
+#pgn input[type=text]{flex:1;min-width:0;box-sizing:border-box;padding:7px 8px;border:1px solid #46433f;border-radius:6px;background:#1b1a18;color:#eee;font-size:14px}
+#ml{flex:1 1 auto;min-height:90px;overflow:auto;display:grid;grid-template-columns:30px 1fr 1fr;align-content:start;gap:2px;background:#1b1a18;border-radius:8px;padding:6px;font-variant-numeric:tabular-nums}
+#ml .n{color:#8d8a86;text-align:right;padding:4px 6px 0 0}
+#ml .c{padding:3px 6px;border-radius:5px;font-weight:600}
+#ml .c small{display:block;font-weight:400;font-size:11px;color:#8d8a86}
+#ml .c.now{background:#4b5d2a}
+#ml .e{grid-column:1/-1;text-align:center;color:#8d8a86;padding:14px 0}
+#res{color:#b9b6b1;font-size:13px;min-height:18px}
+#pgn .opt{display:flex;align-items:center;gap:6px;font-size:13px;color:#b9b6b1}
+#pgnTxt{box-sizing:border-box;width:100%;height:28%;min-height:110px;resize:none;padding:8px;border:1px solid #46433f;border-radius:8px;background:#1b1a18;color:#ddd;font:12px/1.45 ui-monospace,Menlo,Consolas,monospace;-webkit-user-select:text;user-select:text}
+#pgn .pb{display:flex;gap:6px}
+#pgn .pb button{flex:1}
+#pgn .pb #pgnCopy{background:#739552;color:#fff}
+body.pgnopen #pgnBtn{background:#f5f682}
+@media (orientation:landscape) and (min-width:760px){
+  body.pgnopen{--bs:min(calc(100vw - 340px),82vh)}
+  body.pgnopen.timed{--bs:min(calc(100vw - 340px - var(--cw)),82vh)}
+  body.pgnopen #wrap,body.pgnopen #ctl{margin-right:340px}
+}
 </style></head><body>
 <div id="wrap"><div id="main">
 <div id="st">ไฟล์นี้ยังไม่ทำงาน: โปรแกรมที่เปิดอยู่ไม่รัน JavaScript</div>
@@ -51,10 +79,16 @@ body.timed{--bs:min(calc(100vw - var(--cw)),82vh)}
 </div>
 <div id="clk"><div id="clkTop"></div><button id="pause" aria-label="พักเกม"></button><div id="clkBot"></div></div>
 </div>
-<div><button id="undo">↶ ย้อน</button><button id="flip">⇅ สลับฝั่ง</button><button id="auto"></button><button id="fx"></button><button id="side"></button><button id="new">⟳ เริ่มใหม่</button></div>
+<div id="ctl"><button id="undo">↶ ย้อน</button><button id="flip">⇅ สลับฝั่ง</button><button id="auto"></button><button id="fx"></button><button id="side"></button><button id="pgnBtn">📋 PGN</button><button id="new">⟳ เริ่มใหม่</button></div>
 <div id="pro"></div>
 <div id="win"><div><span id="big">You won!</span><small id="who"></small></div></div>
 <div id="setup"><h2>เริ่มเกมใหม่</h2><p>เร็ว (Bullet / Blitz)</p><div><button data-m="1">1 นาที</button><button data-m="3">3 นาที</button><button data-m="5">5 นาที</button></div><p>Rapid</p><div><button data-m="10">10 นาที</button><button data-m="15">15 นาที</button><button data-m="30">30 นาที</button></div><p>กำหนดเอง</p><div><input id="own" type="number" min="1" max="180" value="20" style="font-size:18px;width:70px;padding:8px"><button id="ownGo">เริ่ม</button></div><div><button data-m="0">ไม่จับเวลา</button><button id="cancel">ยกเลิก</button></div></div>
+<aside id="pgn"><div class="ph"><b>บันทึกตาเดิน (PGN)</b><button id="pgnX" aria-label="ปิด">✕</button></div>
+<div class="pn"><input id="nW" type="text" placeholder="ชื่อฝ่ายขาว" maxlength="40"><input id="nB" type="text" placeholder="ชื่อฝ่ายดำ" maxlength="40"></div>
+<div id="ml"></div><div id="res"></div>
+<label class="opt"><input type="checkbox" id="pgnClk" checked> ใส่เวลาที่เหลือ [%clk] ในไฟล์ PGN</label>
+<textarea id="pgnTxt" readonly spellcheck="false"></textarea>
+<div class="pb"><button id="pgnCopy">คัดลอก PGN</button><button id="pgnCopy2">คัดลอกเฉพาะตาเดิน</button></div></aside>
 <script>
 // engine
 const start=()=>({b:[..."rnbqkbnr","p","p","p","p","p","p","p","p",...Array(32).fill(""),"P","P","P","P","P","P","P","P",..."RNBQKBNR"],w:true,c:"KQkq",ep:-1,half:0,last:null});
@@ -157,6 +191,7 @@ function draw(){
   $("side").textContent="นาฬิกา: "+(left?"ซ้าย":"ขวา");
   $("side").style.display=mins?"":"none";
   clocks();
+  renderPgn();
 }
 let busy=false,fx=true,pre=null,drag=null;
 let mins=0,time={w:0,b:0},inMove=false,started=false,paused=false,flag="",stamp=0,left=false;
@@ -184,7 +219,7 @@ function clocks(){
   $("pause").textContent=paused?"▶":"❚❚";
 }
 function newGame(m){
-  mins=m;time={w:m*60000,b:m*60000};inMove=started=paused=false;flag="";pre=null;$("win").style.display="none";
+  mins=m;gameStart=new Date();time={w:m*60000,b:m*60000};inMove=started=paused=false;flag="";pre=null;$("win").style.display="none";
   hist=[start()];sel=-1;$("pro").style.display="none";$("setup").style.display="none";
   document.body.classList.toggle("timed",!!m);draw();
 }
@@ -239,7 +274,7 @@ function after(){
 async function play(m){
   tick();if(flag)return;
   inMove=true;
-  if(!fx){hist.push(apply(cur(),m));inMove=false;if(mins)started=true;stamp=performance.now();sel=-1;$("pro").style.display="none";draw();after();return}
+  if(!fx){hist.push(rec(apply(cur(),m)));inMove=false;if(mins)started=true;stamp=performance.now();sel=-1;$("pro").style.display="none";draw();after();return}
   busy=true;$("pro").style.display="none";sel=-1;draw();
   const moving=[slide(m.from,m.to)];
   if(m.castle)moving.push(slide(m.castle[0],m.castle[1]));
@@ -251,7 +286,7 @@ async function play(m){
     await victim.animate([{transform:"scale(1)"+r,opacity:1},{transform:"scale(1.35)"+r,opacity:1,offset:.3},{transform:"scale(0) rotate(540deg)",opacity:0}],{duration:450,fill:"forwards"}).finished;
   }
   const before=angle();
-  hist.push(apply(cur(),m));inMove=false;if(mins)started=true;stamp=performance.now();draw();
+  hist.push(rec(apply(cur(),m)));inMove=false;if(mins)started=true;stamp=performance.now();draw();
   if(angle()!==before)await Promise.all([...document.querySelectorAll("#bd svg,#st")].map(e=>e.animate([{transform:`rotate(${before}deg)`},{transform:`rotate(${before+180}deg)`}],{duration:250,easing:"ease-in-out"}).finished));
   busy=false;
   after();
@@ -317,6 +352,108 @@ $("new").onclick=()=>{if(busy)return;tick();$("setup").style.display="flex"};
 $("cancel").onclick=()=>{tick();$("setup").style.display="none"};
 for(const b of document.querySelectorAll("[data-m]"))b.onclick=()=>newGame(+b.dataset.m);
 $("ownGo").onclick=()=>newGame(Math.min(180,Math.max(1,Math.round(+$("own").value)||10)));
+// ===== PGN =====
+let gameStart=new Date(),plainPgn="";
+const FILES="abcdefgh",sqn=i=>FILES[i%8]+(8-(i>>3));
+const rec=s=>{s.clk=mins?{w:time.w,b:time.b}:null;return s};  // clock after each move
+const sanCache=new WeakMap();
+function sanOf(prev,next){
+  if(sanCache.has(next))return sanCache.get(next);
+  const m=next.last,p=prev.b[m.from],t=p.toUpperCase(),cap=!!(prev.b[m.to]||m.ep);
+  let t2;
+  if(m.castle)t2=m.to%8>m.from%8?"O-O":"O-O-O";
+  else if(t==="P")t2=(cap?FILES[m.from%8]+"x":"")+sqn(m.to)+(m.pro?"="+m.pro.toUpperCase():"");
+  else{
+    const rv=all(prev).filter(x=>x.to===m.to&&x.from!==m.from&&prev.b[x.from]===p);
+    let d="";
+    if(rv.length){
+      const sf=rv.some(x=>x.from%8===m.from%8),sr=rv.some(x=>(x.from>>3)===(m.from>>3));
+      d=!sf?FILES[m.from%8]:!sr?String(8-(m.from>>3)):sqn(m.from);
+    }
+    t2=t+d+(cap?"x":"")+sqn(m.to);
+  }
+  if(inCheck(next,next.w))t2+=all(next).length?"+":"#";
+  sanCache.set(next,t2);return t2;
+}
+function endInfo(){
+  const s=cur();
+  if(flag){
+    const foe=s.b.filter(q=>q&&isW(q)===(flag!=="w")).length;
+    return foe>1?{r:flag==="w"?"0-1":"1-0",th:"หมดเวลา",en:"Time forfeit"}:{r:"1/2-1/2",th:"หมดเวลา แต่หมากไม่พอรุกจน",en:"Time forfeit, insufficient material"};
+  }
+  if(!all(s).length)return inCheck(s,s.w)?{r:s.w?"0-1":"1-0",th:"รุกจน",en:"Checkmate"}:{r:"1/2-1/2",th:"อับ (Stalemate)",en:"Stalemate"};
+  if(!over)return {r:"*",th:"",en:""};
+  if(s.half>=100)return {r:"1/2-1/2",th:"กฎ 50 ตา",en:"Draw by fifty-move rule"};
+  if(hist.filter(h=>key(h)===key(s)).length>=3)return {r:"1/2-1/2",th:"ตำแหน่งซ้ำ 3 ครั้ง",en:"Draw by threefold repetition"};
+  return {r:"1/2-1/2",th:"หมากไม่พอรุกจน",en:"Draw by insufficient material"};
+}
+const pad2=x=>String(x).padStart(2,"0");
+const hms=ms=>{const t=Math.ceil(ms/1000);return Math.floor(t/3600)+":"+pad2(Math.floor(t%3600/60))+":"+pad2(t%60)};
+const mss=ms=>{const t=Math.ceil(ms/1000);return Math.floor(t/60)+":"+pad2(t%60)};
+const spent=ms=>ms<60000?(ms/1000).toFixed(1)+"s":mss(ms);
+const wrapTok=a=>{const out=[];let ln="";for(const x of a){if(ln&&ln.length+1+x.length>80){out.push(ln);ln=x}else ln=ln?ln+" "+x:x}if(ln)out.push(ln);return out.join("\n")};
+function buildPgn(){
+  const n=hist.length-1,e=endInfo(),withClk=$("pgnClk").checked,d=gameStart;
+  const q=v=>String(v).replace(/\\/g,"\\\\").replace(/"/g,'\\"');
+  const nm=(id,def)=>$(id).value.replace(/[\r\n]+/g," ").trim()||def;
+  const tags=[["Event",mins?"Casual game ("+mins+" min)":"Casual game"],["Site","?"],
+    ["Date",d.getFullYear()+"."+pad2(d.getMonth()+1)+"."+pad2(d.getDate())],["Round","-"],
+    ["White",nm("nW","White")],["Black",nm("nB","Black")],["Result",e.r],
+    ["Time",pad2(d.getHours())+":"+pad2(d.getMinutes())+":"+pad2(d.getSeconds())],
+    ["TimeControl",mins?String(mins*60):"-"]];
+  if(e.r!=="*")tags.push(["Termination",flag?"Time forfeit":"Normal"]);
+  const A=[],P=[];
+  for(let k=1;k<=n;k++){
+    const wm=hist[k-1].w,c=wm?"w":"b",san=sanOf(hist[k-1],hist[k]),no=Math.ceil(k/2),clk=hist[k].clk;
+    const cm=withClk&&clk?"{ [%clk "+hms(clk[c])+"] }":"";
+    if(wm){A.push(no+".");P.push(no+".")}else if(cm)A.push(no+"...");
+    A.push(san);P.push(san);if(cm)A.push(cm);
+  }
+  if(e.en)A.push("{ "+e.en+" }");
+  A.push(e.r);P.push(e.r);
+  return {full:tags.map(t=>"["+t[0]+' "'+q(t[1])+'"]').join("\n")+"\n\n"+wrapTok(A),plain:wrapTok(P)};
+}
+function cellHtml(k,n){
+  const c=hist[k-1].w?"w":"b",clk=hist[k].clk;
+  let sub="";
+  if(clk){const prev=k>2&&hist[k-2].clk?hist[k-2].clk[c]:mins*60000;sub="<small>"+mss(clk[c])+" · "+spent(Math.max(0,prev-clk[c]))+"</small>"}
+  return '<div class="c'+(k===n?" now":"")+'">'+sanOf(hist[k-1],hist[k])+sub+"</div>";
+}
+function renderPgn(){
+  if(!document.body.classList.contains("pgnopen"))return;
+  const n=hist.length-1,ml=$("ml"),e=endInfo();
+  let h="";
+  if(!n)h='<div class="e">ยังไม่มีตาเดิน</div>';
+  else for(let k=1;k<=n;k+=2)h+='<div class="n">'+((k+1)/2)+"</div>"+cellHtml(k,n)+(k<n?cellHtml(k+1,n):"<div></div>");
+  ml.innerHTML=h;ml.scrollTop=ml.scrollHeight;
+  $("res").textContent=e.r==="*"?(n?n+" ตาเดิน · กำลังเล่น":"เริ่มเกมแล้ว · รอตาแรก"):"ผล "+e.r+" · "+e.th;
+  const p=buildPgn();
+  if($("pgnTxt").value!==p.full)$("pgnTxt").value=p.full;
+  plainPgn=p.plain;
+}
+async function copyTxt(t,btn){
+  let ok=false;
+  try{await navigator.clipboard.writeText(t);ok=true}catch(_){}
+  if(!ok){
+    const x=document.createElement("textarea");x.value=t;x.style.cssText="position:fixed;left:0;top:0;opacity:0;-webkit-user-select:text;user-select:text";
+    document.body.appendChild(x);x.focus();x.select();x.setSelectionRange(0,t.length);
+    try{ok=document.execCommand("copy")}catch(_){}
+    x.remove();
+  }
+  if(!btn.dataset.t)btn.dataset.t=btn.textContent;
+  btn.textContent=ok?"คัดลอกแล้ว ✓":"คัดลอกไม่ได้ ลองแตะค้างที่ข้อความ";
+  clearTimeout(btn.tm);btn.tm=setTimeout(()=>btn.textContent=btn.dataset.t,1400);
+}
+function togglePgn(on){
+  document.body.classList.toggle("pgnopen",on);
+  $("pgnBtn").setAttribute("aria-pressed",document.body.classList.contains("pgnopen"));
+  renderPgn();
+}
+$("pgnBtn").onclick=()=>togglePgn();
+$("pgnX").onclick=()=>togglePgn(false);
+$("nW").oninput=$("nB").oninput=$("pgnClk").onchange=renderPgn;
+$("pgnCopy").onclick=e=>copyTxt($("pgnTxt").value,e.currentTarget);
+$("pgnCopy2").onclick=e=>copyTxt(plainPgn,e.currentTarget);
 setInterval(tick,50);
 draw();
 $("setup").style.display="flex";
